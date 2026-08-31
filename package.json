@@ -1,0 +1,9 @@
+{
+  "name": "caption-royale",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Classroom Caption Battle Royale — live caption + up/down vote competition tool.",
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  }
+}

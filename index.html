@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Classroom Caption Battle Royale</title>
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+
+  @import url('https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  #cb-root {
+    --ink: #16130F;
+    --sun: #DCFF86;
+    --paper: #FFF8E7;
+    --punch: #FF3E6C;
+    --grass: #1FAA59;
+    --sky: #FF3E6C;
+    --line: #16130F;
+    font-family: 'Work Sans', sans-serif;
+    color: var(--ink);
+    background: var(--sun);
+    background-image: radial-gradient(rgba(22,19,15,0.08) 1.4px, transparent 1.4px);
+    background-size: 16px 16px;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+    box-sizing: border-box;
+  }
+  #cb-root * { box-sizing: border-box; }
+  .cb-wrap { max-width: 640px; margin: 0 auto; }
+
+  .cb-kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; font-size: 13px; text-transform: uppercase;
+    letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 6px;
+  }
+  .cb-h1 {
+    font-family: 'Work Sans', sans-serif; font-weight: 800;
+    font-size: clamp(32px, 7vw, 52px);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: #600BC9;
+    margin: 0 0 6px;
+  }
+  .cb-sub { font-size: 15px; font-weight: 500; opacity: 0.75; margin: 0 0 28px; }
+
+  .cb-card {
+    background: var(--paper);
+    border: 3px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 6px 6px 0 var(--line);
+    padding: 22px;
+    margin-bottom: 18px;
+  }
+
+  .cb-btn {
+    font-family: 'Work Sans', sans-serif; font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-size: 16px;
+    color: var(--paper);
+    background: var(--ink);
+    border: 3px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(22,19,15,0.35);
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    width: 100%;
+  }
+  .cb-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgba(22,19,15,0.35); }
+  .cb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cb-btn.cb-punch { background: var(--punch); }
+  .cb-btn.cb-grass { background: var(--grass); }
+  .cb-btn.cb-sky { background: var(--sky); }
+  .cb-btn.cb-outline { background: var(--paper); color: var(--ink); box-shadow: none; }
+  .cb-btn.cb-sm { padding: 8px 12px; font-size: 12px; width: auto; }
+
+  .cb-row { display: flex; gap: 10px; }
+  .cb-row > * { flex: 1; }
+
+  .cb-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; display: block; margin-bottom: 6px; }
+  .cb-input, .cb-textarea {
+    width: 100%; font-family: 'Work Sans', sans-serif; font-size: 16px;
+    padding: 12px 14px; border: 3px solid var(--line); border-radius: 10px;
+    background: #fff; margin-bottom: 16px; outline: none;
+  }
+  .cb-textarea { resize: vertical; min-height: 70px; }
+  .cb-input:focus, .cb-textarea:focus { box-shadow: 0 0 0 3px rgba(255,62,108,0.35); }
+
+  .cb-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .cb-codebig {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700; font-size: 40px; letter-spacing: 0.12em;
+    background: var(--ink); color: var(--sun);
+    border-radius: 12px; padding: 12px 18px; text-align: center;
+    display: inline-block;
+  }
+
+  .cb-memeimg { width: 100%; border: 3px solid var(--line); border-radius: 10px; margin-bottom: 14px; display: block; }
+  .cb-imgerr { border: 3px dashed var(--punch); border-radius: 10px; padding: 14px; margin-bottom: 14px; background: #fff; font-size: 13px; font-weight: 600; }
+  .cb-imgerr a { color: var(--sky); word-break: break-all; }
+  .cb-prompt { font-weight: 700; font-size: 17px; margin-bottom: 14px; }
+  .cb-prompt.cb-prompt-lg { font-weight: 800; font-size: clamp(26px, 6vw, 40px); line-height: 1.1; margin-bottom: 18px; color: var(--ink); }
+
+  .cb-pill { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 2px solid var(--line); margin-bottom: 8px; }
+  .cb-pill.wait { background: #fff; }
+  .cb-pill.live { background: var(--grass); color: #fff; }
+
+  .cb-sub-item { border: 2px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
+  .cb-sub-caption { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .cb-sub-name { font-size: 11px; opacity: 0.6; margin-bottom: 8px; font-weight: 600; }
+  .cb-sub-actions { display: flex; gap: 8px; }
+
+  .cb-vote-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .cb-votebtn {
+    font-family: 'Work Sans', sans-serif; font-weight: 800; font-size: 15px;
+    border: 3px solid var(--line); border-radius: 10px; padding: 8px 14px;
+    cursor: pointer; background: #fff;
+  }
+  .cb-votebtn.up:hover { background: var(--grass); color: #fff; }
+  .cb-votebtn.down:hover { background: var(--punch); color: #fff; }
+  .cb-votebtn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .cb-score { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 15px; min-width: 32px; text-align: center; }
+
+  .cb-error { background: #fff; border: 3px solid var(--punch); color: var(--punch); font-weight: 700; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; }
+  .cb-back { background: none; border: none; font-weight: 700; font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0; margin-bottom: 16px; color: var(--ink); }
+  .cb-linklarge { background: none; border: none; font-family: 'Work Sans', sans-serif; font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; padding: 8px; display: block; margin: 14px auto 0; color: #600BC9; opacity: 0.9; }
+  .cb-linklarge:hover { opacity: 1; }
+  .cb-empty { opacity: 0.6; font-size: 14px; font-style: italic; }
+  .cb-small { font-size: 12px; opacity: 0.65; margin-top: 4px; }
+
+</style>
+</head>
+<body>
+<div id="cb-root"></div>
+<script>
+  // Optional: if you set API_SHARED_SECRET as an env var in Vercel, put the
+  // same value here to gate the API from randoms. Leave as '' to skip —
+  // the API works either way, this is just an extra speed bump, not real auth.
+  window.__CAPTION_ROYALE_API_SECRET__ = '';
+</script>
+<script>
+
+(function () {
+  const root = document.getElementById('cb-root');
+
+  const myVoterId = 'v_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  const TEACHER_PASSWORD_JOINT = 'sunnywafflepanda';
+  const TEACHER_PASSWORD_PRIVATE = 'jacksonjoleneandjude';
+  const votedIds = new Set();
+  const submittedRoomCodes = new Set();
+
+  function prefixFor(realm) { return realm === 'private' ? 'mskroom' : 'room'; }
+  function memeKey(realm, code) { return `${prefixFor(realm)}:${code}:meme`; }
+  function subKeyPrefix(realm, code) { return `${prefixFor(realm)}:${code}:sub:`; }
+  function subKey(realm, code, id) { return `${prefixFor(realm)}:${code}:sub:${id}`; }
+
+  let state = {
+    view: 'landing', // landing, tAuth, tChoice, tSetup, tReturn, tDash, sJoin, sChoice, sSubmit, sWait, sBoard
+    code: '',
+    role: null,
+    error: '',
+    loading: false,
+    meme: null,
+    name: '',
+    myLastSubId: null,
+    myLastApproved: false,
+    pending: [],
+    approved: [],
+    allSubs: [],
+    now: Date.now(),
+    recentRooms: [],
+    joinIntent: 'submit',
+    realm: 'joint',
+    confirmingAction: null,
+    draftName: '',
+    draftCaption: '',
+  };
+
+  function setState(patch) { state = Object.assign({}, state, patch); render(); }
+
+  function genCode() {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    let c = '';
+    for (let i = 0; i < 4; i++) c += letters[Math.floor(Math.random() * letters.length)];
+    return c;
+  }
+  function genId(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+  function esc(s) {
+    return (s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  // --- Content filter -------------------------------------------------
+  // Not exhaustive across every language or evasion trick — this is a first
+  // line of defense. The teacher approval queue is still the real backstop.
+  const BLOCKED_WORDS = [
+    'fuck','shit','bitch','asshole','bastard','dick','pussy','cunt','whore','slut',
+    'nigger','nigga','fag','faggot','retard','retarded','tranny','chink','spic','kike','gook','wetback',
+    'puta','puto','mierda','pendejo','pendeja','maricon','marica','cabron','cabrona','verga','coño','joder','gilipollas','zorra','perra',
+    'negro de mierda','sudaca'
+  ];
+  function normalizeForFilter(str) {
+    return (str || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // strip accents
+      .replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e')
+      .replace(/4/g, 'a').replace(/5/g, 's').replace(/7/g, 't').replace(/@/g, 'a').replace(/\$/g, 's');
+  }
+  function containsBlockedWord(str) {
+    const spaced = normalizeForFilter(str);
+    const collapsed = spaced.replace(/[^a-z]/g, '');
+    return BLOCKED_WORDS.some(w => {
+      const nw = normalizeForFilter(w);
+      const boundary = new RegExp('\\b' + nw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i');
+      if (boundary.test(spaced)) return true;
+      if (nw.length >= 4 && collapsed.includes(nw.replace(/\s/g, ''))) return true;
+      return false;
+    });
+  }
+  function formatCountdown(ms) {
+    if (ms <= 0) return '0:00';
+    const totalSec = Math.ceil(ms / 1000);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function defaultRoomLabel() {
+    const d = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return 'Period ___ - ' + d;
+  }
+  function participantList(allSubs) {
+    const map = {};
+    (allSubs || []).forEach(s => {
+      if (s.flagged) return;
+      const name = (s.firstName || '').trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!map[key]) map[key] = { name, count: 0 };
+      map[key].count++;
+    });
+    return Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function formatPublicName(fullName) {
+    const parts = (fullName || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'Unknown';
+    if (parts.length === 1) return parts[0];
+    return parts[0] + ' ' + parts[1].charAt(0).toUpperCase() + '.';
+  }
+  function renderResultsBlock(approved) {
+    if (!approved.length) return '';
+    const top3 = approved.slice(0, 3);
+    const labels = ['&#129351; 1st Place', '&#129352; 2nd Place', '&#129353; 3rd Place'];
+    return `
+      <div class="cb-card" style="border-color:var(--grass);">
+        <span class="cb-pill live">Final Results</span>
+        ${top3.map((s, i) => `
+          <div class="cb-sub-item">
+            <div style="font-weight:800; margin-bottom:4px;">${labels[i]}</div>
+            <div class="cb-sub-caption">&ldquo;${esc(s.caption)}&rdquo;</div>
+            <div class="cb-small">&mdash; ${esc(formatPublicName(s.firstName))} &nbsp;(score: ${s.upvotes - s.downvotes})</div>
+          </div>`).join('')}
+      </div>`;
+  }
+  function renderMemeImg(meme) {
+    if (!meme || !meme.imageUrl) return '';
+    const url = esc(meme.imageUrl.trim());
+    return `<img class="cb-memeimg" src="${url}" data-fallback-for="${url}" onerror="this.outerHTML='<div class=&quot;cb-imgerr&quot;>Couldn\\'t load this image. Double check it\\'s a direct image link (ends in .jpg/.png/.gif) and not blocked by the site. Tried: <a href=&quot;'+this.src+'&quot; target=&quot;_blank&quot;>open it directly</a></div>'" />`;
+  }
+  function renderPrompt(meme) {
+    if (!meme || !meme.prompt) return '';
+    const hasImage = !!(meme.imageUrl && meme.imageUrl.trim());
+    return `<div class="cb-prompt${hasImage ? '' : ' cb-prompt-lg'}">${esc(meme.prompt)}</div>`;
+  }
+
+  let pendingUploadDataUrl = '';
+
+  function compressImage(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode failed'));
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+            else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const API_SECRET = window.__CAPTION_ROYALE_API_SECRET__ || '';
+  function apiHeaders(extra) {
+    const h = Object.assign({}, extra || {});
+    if (API_SECRET) h['x-api-secret'] = API_SECRET;
+    return h;
+  }
+  async function storageGet(key) {
+    try {
+      const r = await fetch(`/api/kv?action=get&key=${encodeURIComponent(key)}`, { headers: apiHeaders() });
+      if (!r.ok) return null;
+      const data = await r.json();
+      return data.value === undefined ? null : data.value;
+    } catch (e) { return null; }
+  }
+  async function storageSet(key, val) {
+    try {
+      const r = await fetch('/api/kv?action=set', {
+        method: 'POST',
+        headers: apiHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ key, value: val }),
+      });
+      return r.ok;
+    } catch (e) { return false; }
+  }
+  async function storageDelete(key) {
+    try {
+      await fetch(`/api/kv?action=delete&key=${encodeURIComponent(key)}`, { method: 'DELETE', headers: apiHeaders() });
+    } catch (e) {}
+  }
+  async function storageList(prefix) {
+    try {
+      const r = await fetch(`/api/kv?action=list&prefix=${encodeURIComponent(prefix)}`, { headers: apiHeaders() });
+      if (!r.ok) return [];
+      const data = await r.json();
+      return data.keys || [];
+    } catch (e) { return []; }
+  }
+
+  // ---------- views ----------
+
+  function viewLanding() {
+    return `
+      <div class="cb-wrap">
+        <div class="cb-kicker">Ms. Krambuhl's Classroom Competition</div>
+        <div class="cb-h1">Classroom Caption<br/>Battle Royale</div>
+        <div class="cb-sub">Submit a caption, get approved, vote your classmates up or down to choose a winner.</div>
+        <div class="cb-card">
+          <button class="cb-btn cb-sky" data-action="go-student-join">Lock In</button>
+          <button class="cb-linklarge" data-action="go-student-rejoin" style="color:var(--ink); opacity:0.75;">Already Submitted? Check &amp; Vote</button>
+          <button class="cb-linklarge" data-action="go-teacher-setup">Judge Mode Unlocked (Teachers)</button>
+        </div>
+      </div>`;
+  }
+
+  function viewTeacherAuth() {
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; back</button>
+        <div class="cb-h1" style="font-size:34px;">Teacher Access</div>
+        <div class="cb-sub" style="margin-bottom:16px;">Enter the host code to set up a room.</div>
+        ${state.error ? `<div class="cb-error">${esc(state.error)}</div>` : ''}
+        <div class="cb-card">
+          <label class="cb-label">Host Code</label>
+          <input class="cb-input cb-code" id="cb-auth-input" type="password" maxlength="32" placeholder="&bull;&bull;&bull;&bull;" />
+          <button class="cb-btn cb-punch" data-action="check-teacher-password">Continue</button>
+        </div>
+      </div>`;
+  }
+
+  function viewTeacherChoice() {
+    const isPrivate = state.realm === 'private';
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; back</button>
+        <div class="cb-h1" style="font-size:34px;">Judge Mode</div>
+        <span class="cb-pill ${isPrivate ? 'wait' : 'live'}" style="${isPrivate ? 'border-color:var(--punch); color:var(--punch);' : ''}">${isPrivate ? "Ms. K's Private Rooms" : 'Shared Teacher Rooms'}</span>
+        <div class="cb-card" style="margin-top:10px;">
+          <button class="cb-btn cb-grass" data-action="go-new-room" style="margin-bottom:12px;">Start a New Room</button>
+          <button class="cb-btn cb-outline" data-action="go-return-room">Return to a Room (check votes/participation)</button>
+        </div>
+      </div>`;
+  }
+
+  function viewTeacherReturn() {
+    const rooms = state.recentRooms;
+    const isPrivate = state.realm === 'private';
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-teacher-choice">&larr; back</button>
+        <div class="cb-h1" style="font-size:34px;">Return to Room</div>
+        <span class="cb-pill ${isPrivate ? 'wait' : 'live'}" style="${isPrivate ? 'border-color:var(--punch); color:var(--punch);' : ''} margin-bottom:14px;">${isPrivate ? "Ms. K's Private Rooms" : 'Shared Teacher Rooms'}</span>
+        ${state.error ? `<div class="cb-error">${esc(state.error)}</div>` : ''}
+        <div class="cb-card">
+          <span class="cb-pill live">Most Recent Rooms</span>
+          ${state.loading ? '<div class="cb-empty">Loading...</div>' : rooms.length === 0 ? '<div class="cb-empty">No rooms yet — start one first.</div>' : rooms.map(r => `
+            <div class="cb-sub-item" style="cursor:pointer;" data-action="open-room" data-code="${esc(r.code)}">
+              <div class="cb-sub-caption">${esc(r.meme.label || r.code)}</div>
+              <div class="cb-small">code: ${esc(r.code)} &middot; ${r.meme.createdAt ? new Date(r.meme.createdAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''}</div>
+            </div>`).join('')}
+          ${rooms.length > 0 ? `<button class="cb-btn ${state.confirmingAction === 'clear-history' ? 'cb-punch' : 'cb-outline'} cb-sm" data-action="clear-history" style="margin-top:6px;">${state.confirmingAction === 'clear-history' ? 'Click again to permanently delete all' : 'Clear All Rooms'}</button>` : ''}
+        </div>
+        <div class="cb-card">
+          <label class="cb-label">Or enter a class code directly</label>
+          <input class="cb-input cb-code" id="cb-return-code" placeholder="e.g. FROG" maxlength="6" />
+          <button class="cb-btn cb-grass" data-action="return-room" ${state.loading ? 'disabled' : ''}>${state.loading ? 'Loading...' : 'Open Room'}</button>
+        </div>
+      </div>`;
+  }
+
+  function viewTeacherSetup() {
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; back</button>
+        <div class="cb-h1" style="font-size:34px;">Start a Room</div>
+        ${state.error ? `<div class="cb-error">${esc(state.error)}</div>` : ''}
+        <div class="cb-card">
+          <label class="cb-label">Room Label (e.g. Period 3 - Feb 4)</label>
+          <input class="cb-input" id="cb-label-input" value="${esc(defaultRoomLabel())}" placeholder="Period 3 - Feb 4" />
+          <label class="cb-label">Class Code (kids will type this in)</label>
+          <input class="cb-input cb-code" id="cb-code-input" value="${esc(state.code)}" maxlength="6" />
+          <label class="cb-label">Image (optional)</label>
+          <input type="file" accept="image/*" class="cb-input" id="cb-img-file" style="padding:10px;" />
+          <div id="cb-img-preview-wrap"></div>
+          <label class="cb-label" style="margin-top:2px;">...or paste an image URL instead</label>
+          <input class="cb-input" id="cb-img-input" placeholder="https://..." />
+          <label class="cb-label">Prompt / instructions</label>
+          <textarea class="cb-textarea" id="cb-prompt-input" placeholder="Write your prompt or instructions...">Caption this.</textarea>
+          <label class="cb-label">Voting Time Limit (minutes)</label>
+          <input class="cb-input" id="cb-duration-input" type="number" min="1" max="600" value="12" />
+          <button class="cb-btn cb-grass" data-action="create-room" ${state.loading ? 'disabled' : ''}>${state.loading ? 'Starting...' : 'Start Room'}</button>
+        </div>
+      </div>`;
+  }
+
+  function viewTeacherDash() {
+    const pending = state.pending;
+    const approved = state.approved.slice().sort((a,b)=> (b.upvotes-b.downvotes) - (a.upvotes-a.downvotes));
+    const endsAt = state.meme && state.meme.votingEndsAt;
+    const remaining = endsAt ? endsAt - state.now : null;
+    const votingOpen = !endsAt || remaining > 0;
+    const topScore = approved.length ? (approved[0].upvotes - approved[0].downvotes) : null;
+    const participants = participantList(state.allSubs);
+    const flagged = (state.allSubs || []).filter(s => s.flagged);
+    const rejected = (state.allSubs || []).filter(s => s.rejected && !s.flagged);
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; leave room</button>
+        <div style="text-align:center; margin-bottom:18px;">
+          <span class="cb-pill ${state.realm === 'private' ? 'wait' : 'live'}" style="${state.realm === 'private' ? 'border-color:var(--punch); color:var(--punch);' : ''}">${state.realm === 'private' ? "Ms. K's Private Room" : 'Shared Teacher Room'}</span>
+          ${state.meme && state.meme.label ? `<div style="font-weight:800; font-size:20px; margin-top:8px; margin-bottom:6px;">${esc(state.meme.label)}</div>` : ''}
+          <div class="cb-codebig">${esc(state.code)}</div>
+          <div class="cb-small">Students join with this code</div>
+        </div>
+        ${flagged.length > 0 ? `
+          <div class="cb-card" style="border-color:var(--punch);">
+            <span class="cb-pill wait" style="border-color:var(--punch); color:var(--punch);">&#9888; Flagged Attempts &middot; ${flagged.length}</span>
+            ${flagged.map(s => `
+              <div class="cb-sub-item" style="border-color:var(--punch);">
+                <div class="cb-sub-name">From: ${esc(s.firstName)}</div>
+                <div class="cb-sub-caption">${esc(s.caption)}</div>
+                <div class="cb-small">Blocked automatically &mdash; never shown to the class.</div>
+              </div>`).join('')}
+          </div>` : ''}
+        <div class="cb-card">
+          <span class="cb-pill live">Submitted &middot; ${participants.length}</span>
+          ${participants.length === 0 && rejected.length === 0 ? '<div class="cb-empty">No one has submitted yet.</div>' : `
+            <div style="columns: 2; column-gap: 20px;">
+              ${participants.map(p => `<div style="font-weight:600; font-size:14px; margin-bottom:4px; break-inside: avoid;">&#10003; ${esc(p.name)}${p.count > 1 ? ` <span style="opacity:0.6; font-weight:500;">(${p.count})</span>` : ''}</div>`).join('')}
+              ${rejected.map(s => `<div style="font-weight:600; font-size:14px; margin-bottom:4px; break-inside: avoid; color:var(--punch);">&#10007; ${esc(s.firstName)} &mdash; &ldquo;${esc(s.caption)}&rdquo;</div>`).join('')}
+            </div>`}
+        </div>
+        ${renderMemeImg(state.meme)}
+        ${renderPrompt(state.meme)}
+        ${!votingOpen ? renderResultsBlock(approved) : ''}
+        <div class="cb-card">
+          <span class="cb-pill wait">Needs your OK &middot; ${pending.length}</span>
+          ${pending.length === 0 ? '<div class="cb-empty">No submissions waiting.</div>' : pending.map(s => `
+            <div class="cb-sub-item">
+              <div class="cb-sub-name">From: ${esc(s.firstName)}</div>
+              <div class="cb-sub-caption">${esc(s.caption)}</div>
+              <div class="cb-sub-actions">
+                <button class="cb-btn cb-grass cb-sm" data-action="approve" data-id="${esc(s.id)}">Approve</button>
+                <button class="cb-btn cb-punch cb-sm" data-action="reject" data-id="${esc(s.id)}">Reject</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="cb-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+            <span class="cb-pill live" style="margin-bottom:0;">Live &middot; ${approved.length}</span>
+            ${!endsAt ? `<button class="cb-btn cb-grass cb-sm" data-action="start-timer">Start ${state.meme && state.meme.durationMinutes || 12}-Min Timer Now</button>`
+              : votingOpen ? `<span class="cb-small" style="font-weight:700;">&#9203; ${formatCountdown(remaining)} left to vote &middot; <button class="cb-back" style="margin:0;" data-action="start-timer">restart</button></span>`
+              : `<span class="cb-small" style="font-weight:700; color:var(--punch);">Voting closed &middot; <button class="cb-back" style="margin:0;" data-action="start-timer">reopen</button></span>`}
+          </div>
+          ${!endsAt ? `
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+              <label class="cb-label" style="margin-bottom:0;">Minutes:</label>
+              <input class="cb-input" id="cb-live-duration" type="number" min="1" max="600" value="${state.meme && state.meme.durationMinutes || 12}" style="margin-bottom:0; width:70px; padding:6px 8px;" />
+            </div>
+            <div class="cb-small" style="margin-bottom:10px;">Timer starts automatically the moment a student submits their first caption.</div>` : ''}
+          ${approved.length === 0 ? '<div class="cb-empty">Nothing approved yet.</div>' : approved.map((s, i) => `
+            <div class="cb-sub-item">
+              <div class="cb-sub-name">From: ${esc(s.firstName)}</div>
+              <div class="cb-sub-caption">${esc(s.caption)}</div>
+              <div class="cb-small">score: ${s.upvotes - s.downvotes} &nbsp;(${s.upvotes} up / ${s.downvotes} down)</div>
+              <div class="cb-sub-actions" style="margin-top:8px;">
+                <button class="cb-btn cb-outline cb-sm" data-action="hide" data-id="${esc(s.id)}">Hide</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <button class="cb-btn ${state.confirmingAction === 'reset-room' ? 'cb-punch' : 'cb-outline'}" data-action="reset-room">${state.confirmingAction === 'reset-room' ? 'Click again to confirm — this deletes everything' : 'Reset Room (clear everything)'}</button>
+      </div>`;
+  }
+
+  function viewStudentJoin() {
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; back</button>
+        <div class="cb-h1" style="font-size:34px;">${state.joinIntent === 'vote' ? 'Check & Vote' : 'Join a Room'}</div>
+        ${state.error ? `<div class="cb-error">${esc(state.error)}</div>` : ''}
+        <div class="cb-card">
+          <label class="cb-label">Class Code</label>
+          <input class="cb-input cb-code" id="cb-join-code" placeholder="e.g. FROG" maxlength="6" />
+          <button class="cb-btn cb-sky" data-action="join-room" ${state.loading ? 'disabled' : ''}>${state.loading ? 'Checking...' : 'Continue'}</button>
+        </div>
+      </div>`;
+  }
+
+  function viewStudentChoice() {
+    const already = submittedRoomCodes.has(state.code);
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; leave</button>
+        ${renderMemeImg(state.meme)}
+        ${renderPrompt(state.meme)}
+        <div class="cb-card">
+          ${already
+            ? '<div class="cb-small" style="margin-bottom:12px;">You\'ve already submitted your caption for this round — only one per person.</div>'
+            : `<button class="cb-btn cb-punch" data-action="go-to-submit" style="margin-bottom:12px;">Submit a Caption</button>`}
+          <button class="cb-btn cb-outline" data-action="go-view-board">View &amp; Vote on Captions</button>
+        </div>
+      </div>`;
+  }
+
+  function viewStudentSubmit() {
+    if (submittedRoomCodes.has(state.code)) {
+      return `
+        <div class="cb-wrap">
+          <button class="cb-back" data-action="go-landing">&larr; leave</button>
+          <div class="cb-card" style="text-align:center;">
+            <div style="font-weight:700; margin-bottom:12px;">You've already submitted a caption for this round — only one per person.</div>
+            <button class="cb-btn cb-outline" data-action="go-view-board">View &amp; Vote on Captions</button>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; leave</button>
+        ${renderMemeImg(state.meme)}
+        ${renderPrompt(state.meme)}
+        ${state.error ? `<div class="cb-error">${esc(state.error)}</div>` : ''}
+        <div class="cb-card">
+          <label class="cb-label">Your first name (only your teacher sees this)</label>
+          <input class="cb-input" id="cb-name-input" value="${esc(state.draftName || state.name)}" placeholder="First name" />
+          <label class="cb-label">Your caption (everyone will see this, but not your name)</label>
+          <textarea class="cb-textarea" id="cb-caption-input" placeholder="Type your caption...">${esc(state.draftCaption)}</textarea>
+          <button class="cb-btn cb-punch" data-action="submit-caption" ${state.loading ? 'disabled' : ''}>${state.loading ? 'Sending...' : 'Submit Caption'}</button>
+        </div>
+      </div>`;
+  }
+
+  function viewStudentWait() {
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; leave</button>
+        <div class="cb-card" style="text-align:center;">
+          <span class="cb-pill wait">Waiting for approval</span>
+          <div style="margin-top:10px; font-weight:600;">Your caption is in the queue.<br/>Hang tight — this updates automatically.</div>
+        </div>
+      </div>`;
+  }
+
+  function viewStudentBoard() {
+    const approved = state.approved.slice().sort((a,b)=> (b.upvotes-b.downvotes) - (a.upvotes-a.downvotes));
+    const endsAt = state.meme && state.meme.votingEndsAt;
+    const remaining = endsAt ? endsAt - state.now : null;
+    const votingOpen = !endsAt || remaining > 0;
+    const topScore = approved.length ? (approved[0].upvotes - approved[0].downvotes) : null;
+    return `
+      <div class="cb-wrap">
+        <button class="cb-back" data-action="go-landing">&larr; leave</button>
+        ${renderMemeImg(state.meme)}
+        ${renderPrompt(state.meme)}
+        ${votingOpen
+          ? `<span class="cb-pill live">${endsAt ? '&#9203; ' + formatCountdown(remaining) + ' left to vote' : 'Vote for your favorites'}</span>`
+          : `<span class="cb-pill wait" style="border-color:var(--punch); color:var(--punch);">Voting closed</span>`}
+        ${!votingOpen ? renderResultsBlock(approved) : ''}
+        <div class="cb-card">
+          ${approved.length === 0 ? '<div class="cb-empty">No captions approved yet.</div>' : approved.map((s, i) => `
+            <div class="cb-sub-item">
+              <div class="cb-sub-caption">${esc(s.caption)}</div>
+              <div class="cb-vote-row">
+                <button class="cb-votebtn up" data-action="vote-up" data-id="${esc(s.id)}" ${(votedIds.has(s.id) || !votingOpen) ? 'disabled' : ''}>&#9650;</button>
+                <span class="cb-score">${s.upvotes - s.downvotes}</span>
+                <button class="cb-votebtn down" data-action="vote-down" data-id="${esc(s.id)}" ${(votedIds.has(s.id) || !votingOpen) ? 'disabled' : ''}>&#9660;</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    let html = '';
+    if (state.view === 'landing') html = viewLanding();
+    else if (state.view === 'tAuth') html = viewTeacherAuth();
+    else if (state.view === 'tChoice') html = viewTeacherChoice();
+    else if (state.view === 'tReturn') html = viewTeacherReturn();
+    else if (state.view === 'tSetup') html = viewTeacherSetup();
+    else if (state.view === 'tDash') html = viewTeacherDash();
+    else if (state.view === 'sJoin') html = viewStudentJoin();
+    else if (state.view === 'sChoice') html = viewStudentChoice();
+    else if (state.view === 'sSubmit') html = viewStudentSubmit();
+    else if (state.view === 'sWait') html = viewStudentWait();
+    else if (state.view === 'sBoard') html = viewStudentBoard();
+    root.innerHTML = html;
+  }
+
+  // ---------- polling ----------
+
+  let pollTimer = null;
+  function startPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(async () => {
+      if (state.view === 'tDash') await refreshTeacherDash();
+      else if (state.view === 'sWait') await refreshStudentWait();
+      else if (state.view === 'sBoard') await refreshStudentBoard();
+    }, 3500);
+  }
+
+  setInterval(() => {
+    state.now = Date.now();
+    if (state.view === 'tDash' || state.view === 'sBoard') render();
+  }, 1000);
+
+  async function loadSubmissions(realm, code) {
+    const keys = await storageList(subKeyPrefix(realm, code));
+    const items = await Promise.all(keys.map(k => storageGet(k)));
+    return items.filter(Boolean);
+  }
+
+  async function loadRecentRooms(realm) {
+    const p = prefixFor(realm) + ':';
+    const keys = await storageList(p);
+    const memeKeys = keys.filter(k => k.endsWith(':meme'));
+    const items = await Promise.all(memeKeys.map(async k => {
+      const meme = await storageGet(k);
+      if (!meme) return null;
+      const code = k.slice(p.length, -':meme'.length);
+      return { code, meme };
+    }));
+    return items.filter(Boolean).sort((a, b) => (b.meme.createdAt || 0) - (a.meme.createdAt || 0)).slice(0, 20);
+  }
+
+  // Students don't know which password created a room, so check both realms for the code.
+  async function findRoomByCode(code) {
+    const [jointMeme, privateMeme] = await Promise.all([
+      storageGet(memeKey('joint', code)),
+      storageGet(memeKey('private', code)),
+    ]);
+    if (jointMeme) return { realm: 'joint', meme: jointMeme };
+    if (privateMeme) return { realm: 'private', meme: privateMeme };
+    return null;
+  }
+
+  async function refreshTeacherDash() {
+    const [subs, meme] = await Promise.all([loadSubmissions(state.realm, state.code), storageGet(memeKey(state.realm, state.code))]);
+    const pending = subs.filter(s => !s.approved && !s.rejected);
+    const approved = subs.filter(s => s.approved && !s.hidden);
+    setState({ pending, approved, allSubs: subs, meme: meme || state.meme });
+  }
+
+  async function refreshStudentWait() {
+    if (!state.myLastSubId) return;
+    const sub = await storageGet(subKey(state.realm, state.code, state.myLastSubId));
+    if (sub && sub.approved) {
+      const [subs, meme] = await Promise.all([loadSubmissions(state.realm, state.code), storageGet(memeKey(state.realm, state.code))]);
+      const approved = subs.filter(s => s.approved && !s.hidden);
+      setState({ view: 'sBoard', approved, meme: meme || state.meme });
+    } else if (sub && sub.rejected) {
+      setState({ view: 'sSubmit', error: "That one wasn't approved — try another caption." });
+    }
+  }
+
+  async function refreshStudentBoard() {
+    const [subs, meme] = await Promise.all([loadSubmissions(state.realm, state.code), storageGet(memeKey(state.realm, state.code))]);
+    const approved = subs.filter(s => s.approved && !s.hidden);
+    setState({ approved, meme: meme || state.meme });
+  }
+
+  // ---------- actions ----------
+
+  async function handleClick(e) {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === 'go-landing') { setState({ view: 'landing', error: '', confirmingAction: null, draftName: '', draftCaption: '' }); }
+
+    else if (action === 'go-teacher-setup') { setState({ view: 'tAuth', error: '' }); }
+
+    else if (action === 'check-teacher-password') {
+      const entered = (document.getElementById('cb-auth-input').value || '').trim();
+      if (entered === TEACHER_PASSWORD_JOINT) { setState({ view: 'tChoice', realm: 'joint', error: '' }); }
+      else if (entered === TEACHER_PASSWORD_PRIVATE) { setState({ view: 'tChoice', realm: 'private', error: '' }); }
+      else { setState({ error: 'Wrong host code.' }); }
+    }
+
+    else if (action === 'go-teacher-choice') { setState({ view: 'tChoice', error: '', confirmingAction: null }); }
+
+    else if (action === 'go-new-room') {
+      pendingUploadDataUrl = '';
+      setState({ view: 'tSetup', code: genCode(), error: '' });
+    }
+
+    else if (action === 'go-return-room') {
+      setState({ view: 'tReturn', error: '', loading: true });
+      const recentRooms = await loadRecentRooms(state.realm);
+      setState({ recentRooms, loading: false });
+    }
+
+    else if (action === 'open-room') {
+      const code = btn.dataset.code;
+      setState({ loading: true, error: '' });
+      const meme = await storageGet(memeKey(state.realm, code));
+      if (!meme) { setState({ loading: false, error: "That room couldn't be loaded." }); return; }
+      setState({ loading: false, view: 'tDash', code, meme, error: '' });
+      await refreshTeacherDash();
+      startPolling();
+    }
+
+    else if (action === 'clear-history') {
+      if (state.confirmingAction !== 'clear-history') { setState({ confirmingAction: 'clear-history' }); return; }
+      setState({ loading: true, error: '', confirmingAction: null });
+      const keys = await storageList(prefixFor(state.realm) + ':');
+      await Promise.all(keys.map(k => storageDelete(k)));
+      setState({ loading: false, recentRooms: [] });
+    }
+
+    else if (action === 'return-room') {
+      const code = (document.getElementById('cb-return-code').value || '').trim().toUpperCase();
+      if (!code) { setState({ error: 'Enter a class code.' }); return; }
+      setState({ loading: true, error: '' });
+      const meme = await storageGet(memeKey(state.realm, code));
+      if (!meme) { setState({ loading: false, error: "Didn't find a room with that code." }); return; }
+      setState({ loading: false, view: 'tDash', code, meme, error: '' });
+      await refreshTeacherDash();
+      startPolling();
+    }
+
+    else if (action === 'create-room') {
+      const code = (document.getElementById('cb-code-input').value || '').trim().toUpperCase();
+      const label = (document.getElementById('cb-label-input').value || '').trim() || code;
+      const urlField = (document.getElementById('cb-img-input').value || '').trim();
+      const imageUrl = pendingUploadDataUrl || urlField;
+      const prompt = (document.getElementById('cb-prompt-input').value || '').trim() || 'Caption this.';
+      const durationMinutes = Math.max(1, parseInt(document.getElementById('cb-duration-input').value, 10) || 12);
+      if (!code) { setState({ error: 'Enter a class code.' }); return; }
+      if (imageUrl && imageUrl.length > 4500000) { setState({ error: 'That image is too large even after compressing. Try a smaller photo or a URL instead.' }); return; }
+      setState({ loading: true, error: '' });
+      const meme = { imageUrl, prompt, label, durationMinutes, createdAt: Date.now() };
+      const ok = await storageSet(memeKey(state.realm, code), meme);
+      if (!ok) { setState({ loading: false, error: 'Could not start room, try again.' }); return; }
+      pendingUploadDataUrl = '';
+      setState({ loading: false, view: 'tDash', code, meme, pending: [], approved: [] });
+      await refreshTeacherDash();
+      startPolling();
+    }
+
+    else if (action === 'start-timer') {
+      const durationMinutes = (state.meme && state.meme.durationMinutes) || 12;
+      const meme = Object.assign({}, state.meme, { votingEndsAt: Date.now() + durationMinutes * 60 * 1000 });
+      await storageSet(memeKey(state.realm, state.code), meme);
+      setState({ meme, now: Date.now() });
+    }
+
+    else if (action === 'approve' || action === 'reject' || action === 'hide') {
+      const id = btn.dataset.id;
+      const key = subKey(state.realm, state.code, id);
+      const sub = await storageGet(key);
+      if (!sub) return;
+      if (action === 'approve') sub.approved = true;
+      if (action === 'reject') sub.rejected = true;
+      if (action === 'hide') sub.hidden = true;
+      await storageSet(key, sub);
+      await refreshTeacherDash();
+    }
+
+    else if (action === 'reset-room') {
+      if (state.confirmingAction !== 'reset-room') { setState({ confirmingAction: 'reset-room' }); return; }
+      const subKeys = await storageList(subKeyPrefix(state.realm, state.code));
+      await Promise.all(subKeys.map(k => storageDelete(k)));
+      await storageDelete(memeKey(state.realm, state.code));
+      setState({ view: 'tSetup', code: genCode(), error: '', confirmingAction: null });
+    }
+
+    else if (action === 'go-student-join') { setState({ view: 'sJoin', joinIntent: 'submit', error: '' }); }
+
+    else if (action === 'go-student-rejoin') { setState({ view: 'sJoin', joinIntent: 'vote', error: '' }); }
+
+    else if (action === 'join-room') {
+      const code = (document.getElementById('cb-join-code').value || '').trim().toUpperCase();
+      if (!code) { setState({ error: 'Enter a class code.' }); return; }
+      setState({ loading: true, error: '' });
+      const found = await findRoomByCode(code);
+      if (!found) { setState({ loading: false, error: "Didn't find that room — check the code with your teacher." }); return; }
+      const { realm, meme } = found;
+      if (state.joinIntent === 'vote') {
+        const subs = await loadSubmissions(realm, code);
+        const approved = subs.filter(s => s.approved && !s.hidden);
+        setState({ loading: false, view: 'sBoard', code, realm, meme, approved, error: '' });
+        startPolling();
+      } else {
+        setState({ loading: false, view: 'sChoice', code, realm, meme, error: '' });
+      }
+    }
+
+    else if (action === 'go-to-submit') { setState({ view: 'sSubmit', error: '' }); }
+
+    else if (action === 'go-view-board') {
+      setState({ loading: true, error: '' });
+      const subs = await loadSubmissions(state.realm, state.code);
+      const approved = subs.filter(s => s.approved && !s.hidden);
+      setState({ loading: false, view: 'sBoard', approved });
+      startPolling();
+    }
+
+    else if (action === 'submit-caption') {
+      const name = (document.getElementById('cb-name-input').value || '').trim();
+      const caption = (document.getElementById('cb-caption-input').value || '').trim();
+      if (!name) { setState({ error: 'Enter your first name.', draftName: name, draftCaption: caption }); return; }
+      if (!caption) { setState({ error: 'Type a caption first.', draftName: name, draftCaption: caption }); return; }
+      if (containsBlockedWord(name) || containsBlockedWord(caption)) {
+        const flagId = genId('flag');
+        await storageSet(subKey(state.realm, state.code, flagId), {
+          id: flagId, firstName: name, caption, flagged: true,
+          approved: false, rejected: true, hidden: true, upvotes: 0, downvotes: 0, timestamp: Date.now()
+        });
+        setState({ error: "That contains language that isn't allowed here — please revise and try again.", draftName: name, draftCaption: caption });
+        return;
+      }
+      if (submittedRoomCodes.has(state.code)) { setState({ error: "You've already submitted a caption for this round." }); return; }
+      setState({ loading: true, error: '' });
+      const existingSubs = await loadSubmissions(state.realm, state.code);
+      const alreadySubmitted = existingSubs.some(s => (s.firstName || '').trim().toLowerCase() === name.toLowerCase());
+      if (alreadySubmitted) {
+        submittedRoomCodes.add(state.code);
+        setState({ loading: false, error: `It looks like ${name} already submitted a caption — only one per person!` });
+        return;
+      }
+      const id = genId('sub');
+      const sub = { id, firstName: name, caption, approved: false, rejected: false, hidden: false, upvotes: 0, downvotes: 0, timestamp: Date.now() };
+      const ok = await storageSet(subKey(state.realm, state.code, id), sub);
+      if (!ok) { setState({ loading: false, error: 'Could not submit, try again.' }); return; }
+      submittedRoomCodes.add(state.code);
+      // First caption in the room auto-starts the room's configured voting window
+      const currentMeme = await storageGet(memeKey(state.realm, state.code));
+      if (currentMeme && !currentMeme.votingEndsAt) {
+        const durationMinutes = currentMeme.durationMinutes || 12;
+        const updatedMeme = Object.assign({}, currentMeme, { votingEndsAt: Date.now() + durationMinutes * 60 * 1000 });
+        await storageSet(memeKey(state.realm, state.code), updatedMeme);
+      }
+      setState({ loading: false, view: 'sWait', name, myLastSubId: id, draftName: '', draftCaption: '', error: '' });
+      startPolling();
+    }
+
+    else if (action === 'vote-up' || action === 'vote-down') {
+      const id = btn.dataset.id;
+      if (votedIds.has(id)) return;
+      const endsAt = state.meme && state.meme.votingEndsAt;
+      if (endsAt && Date.now() > endsAt) return;
+      votedIds.add(id);
+      const key = subKey(state.realm, state.code, id);
+      const sub = await storageGet(key);
+      if (!sub) return;
+      if (action === 'vote-up') sub.upvotes = (sub.upvotes || 0) + 1;
+      else sub.downvotes = (sub.downvotes || 0) + 1;
+      await storageSet(key, sub);
+      await refreshStudentBoard();
+    }
+  }
+
+  async function handleChange(e) {
+    if (e.target && e.target.id === 'cb-img-file') {
+      const file = e.target.files && e.target.files[0];
+      const wrap = document.getElementById('cb-img-preview-wrap');
+      if (!file) return;
+      if (wrap) wrap.innerHTML = '<div class="cb-small">Processing image...</div>';
+      try {
+        const dataUrl = await compressImage(file, 900, 0.82);
+        pendingUploadDataUrl = dataUrl;
+        if (wrap) wrap.innerHTML = `<img src="${dataUrl}" style="width:100%;border:3px solid var(--line);border-radius:10px;margin-bottom:10px;" />`;
+        const urlInput = document.getElementById('cb-img-input');
+        if (urlInput) { urlInput.value = ''; urlInput.placeholder = 'Using uploaded image above'; }
+      } catch (err) {
+        if (wrap) wrap.innerHTML = '<div class="cb-small">Could not read that image, try a different file.</div>';
+      }
+    }
+    else if (e.target && e.target.id === 'cb-live-duration') {
+      const minutes = Math.max(1, parseInt(e.target.value, 10) || 12);
+      const meme = Object.assign({}, state.meme, { durationMinutes: minutes });
+      await storageSet(memeKey(state.realm, state.code), meme);
+      setState({ meme });
+    }
+  }
+
+  root.addEventListener('click', handleClick);
+  root.addEventListener('change', handleChange);
+  root.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'cb-auth-input') handleClick({ target: root.querySelector('[data-action="check-teacher-password"]') });
+    else if (e.target.id === 'cb-join-code') handleClick({ target: root.querySelector('[data-action="join-room"]') });
+  });
+  render();
+})();
+
+</script>
+</body>
+</html>
